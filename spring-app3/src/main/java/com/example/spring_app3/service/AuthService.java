@@ -8,6 +8,7 @@ import com.example.spring_app3.model.User;
 import com.example.spring_app3.repository.UserRepository;
 import com.example.spring_app3.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,9 +26,17 @@ public class AuthService {
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
-        // авторизация прошла
-        String token = jwtUtil.generateToken(request.getEmail());
-        User user = userRepository.findByEmail(request.getEmail()).orElseThrow();
+
+        System.out.println("Login after creating token");
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow();
+
+        String token = jwtUtil.generateToken(
+                user.getEmail(),
+                user.getRole().name()        // <- передаём роль
+        );
+
         return AuthResponseDTO.builder()
                 .token(token)
                 .id(user.getId())
@@ -37,6 +46,7 @@ public class AuthService {
                 .role(user.getRole())
                 .build();
     }
+
 
 
 }

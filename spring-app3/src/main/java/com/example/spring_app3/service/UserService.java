@@ -38,7 +38,7 @@ public class UserService {
     // Регистрация + сразу вернуть токен + инфо о пользователе
     public AuthResponseDTO registerAndReturnAuth(UserDTO dto) {
         User saved = createUserEntity(dto);
-        String token = jwtUtil.generateToken(saved.getEmail());
+        String token = jwtUtil.generateToken(saved.getEmail(), saved.getRole().name());
         return AuthResponseDTO.builder()
                 .token(token)
                 .id(saved.getId())

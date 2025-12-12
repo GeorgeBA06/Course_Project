@@ -13,6 +13,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Service
@@ -21,10 +25,12 @@ public class OrderService {
     private final PizzaRepository pizzaRepository;
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
+    private final OrderNumberGenerator orderNumberGenerator;
 
 
     // Создать заказ для пользователя (email из токена)
     public Order createOrderForUser(OrderDTO dto, String userEmail) {
+        System.out.println("Start service");
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
@@ -43,6 +49,8 @@ public class OrderService {
         }
 
         order.setUser(user);
+        order.setOrderNumber(orderNumberGenerator.generateNextOrderNumber());
+        order.setOrderTime(LocalDate.now());
         order.setPizzas(pizzas);
         order.setPayType(dto.getPayType());
         if (dto.getStatusStage() != null) order.setStatusStage(dto.getStatusStage());
@@ -90,6 +98,32 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
+
+    public List<Order> getOrdersByDate(String dateString) {
+        LocalDate date = parseDateString(dateString);
+        return orderRepository.findByOrderDate(date);
+    }
+
+    public Order getOrderByNumberAndDate(Integer orderNumber, String dateString) {
+        LocalDate date = parseDateString(dateString);
+        return orderRepository.findByOrderNumberAndOrderDate(orderNumber, date)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        String.format("Заказ с номером %s за дату %s не найден", orderNumber, dateString)
+                ));
+    }
+
+    private LocalDate parseDateString(String dateString) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+            return LocalDate.parse(dateString, formatter);
+        } catch (DateTimeParseException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Неверный формат даты. Используйте формат: день.месяц.год (например, 10.12.2024)"
+            );
+        }
+    }
 
 }
 

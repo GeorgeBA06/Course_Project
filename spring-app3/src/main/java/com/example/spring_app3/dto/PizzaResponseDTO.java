@@ -6,14 +6,15 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Data
 public class PizzaResponseDTO {
     private Long id;
     private String name;
     private BigDecimal price;
-    private List<Ingredient> ingredients;
+    private Integer weight;
+    private List<String> ingredientNames;
+    private String url;
 
 
     public static PizzaResponseDTO fromEntity(Pizza p) {
@@ -21,7 +22,9 @@ public class PizzaResponseDTO {
         dto.setId(p.getId());
         dto.setName(p.getName());
         dto.setPrice(p.getPrice());
-        dto.setIngredients(p.getIngredients());
+        dto.setWeight(p.getWeight());
+        dto.setIngredientNames(p.getIngredients().stream().map(Ingredient::getName).toList());
+
         return dto;
     }
 

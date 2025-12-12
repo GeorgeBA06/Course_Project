@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity(name = "order_data")
@@ -16,10 +18,15 @@ public abstract class Order {
     @GeneratedValue
     private Long id;
 
-
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "order_number")
+    private Integer orderNumber;
+
+    @Column()
+    private LocalDate orderTime;
 
     @ManyToMany
     private List<Pizza> pizzas;

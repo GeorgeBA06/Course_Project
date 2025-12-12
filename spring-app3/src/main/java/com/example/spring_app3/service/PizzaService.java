@@ -2,9 +2,10 @@
 package com.example.spring_app3.service;
 
 import com.example.spring_app3.dto.PizzaDTO;
-import com.example.spring_app3.model.Ingredient;
 import com.example.spring_app3.model.Pizza;
+import com.example.spring_app3.repository.IngredientRepository;
 import com.example.spring_app3.repository.PizzaRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,6 +19,7 @@ import java.util.Collections;
 @RequiredArgsConstructor
 public class PizzaService {
     private final PizzaRepository pizzaRepository;
+    private final IngredientRepository ingredientRepository;
 
     public List<Pizza> getAll(){
         return pizzaRepository.findAll();
@@ -28,16 +30,13 @@ public class PizzaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pizza not found with id: " + id));
     }
 
-    public Pizza createPizza(PizzaDTO pizzaDTO){
+    public Pizza createPizza(@Valid PizzaDTO pizzaDTO){
         Pizza pizza = new Pizza();
         pizza.setName(pizzaDTO.getName());
         pizza.setPrice(pizzaDTO.getPrice());
-
-        List<String> ingredientStrings = pizzaDTO.getIngredients() == null ? Collections.emptyList() : pizzaDTO.getIngredients();
-        List<Ingredient> ingredients = ingredientStrings.stream()
-                .map(this::convertToIngredient)
-                .collect(Collectors.toList());
-        pizza.setIngredients(ingredients);
+        pizza.setWeight(pizzaDTO.getWeight());
+        pizza.setIngredients(ingredientRepository.findAllById(pizzaDTO.getIngredientIds()));
+        pizza.setUrl(pizzaDTO.getUrl());
 
         return pizzaRepository.save(pizza);
     }
@@ -46,12 +45,12 @@ public class PizzaService {
         Pizza pizza = getById(id);
         pizza.setName(pizzaDTO.getName());
         pizza.setPrice(pizzaDTO.getPrice());
+        pizza.setWeight(pizzaDTO.getWeight());
+        pizza.setIngredients(ingredientRepository.findAllById(pizzaDTO.getIngredientIds()));
 
-        List<String> ingredientStrings = pizzaDTO.getIngredients() == null ? Collections.emptyList() : pizzaDTO.getIngredients();
-        List<Ingredient> ingredients = ingredientStrings.stream()
-                .map(this::convertToIngredient)
-                .collect(Collectors.toList());
-        pizza.setIngredients(ingredients);
+        if (pizzaDTO.getUrl() != null && !pizzaDTO.getUrl().trim().isEmpty()) {
+            pizza.setUrl(pizzaDTO.getUrl());
+        }
 
         return pizzaRepository.save(pizza);
     }
@@ -60,17 +59,4 @@ public class PizzaService {
         Pizza p = getById(id);
         pizzaRepository.delete(p);
     }
-
-    private Ingredient convertToIngredient(String ingredientString){
-        if (ingredientString == null) {
-            throw new IllegalArgumentException("Ingredient string is null");
-        }
-        try {
-            return Ingredient.valueOf(ingredientString.trim().toUpperCase());
-        }catch (IllegalArgumentException e){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Ingredient: " + ingredientString);
-        }
-    }
 }
-
-

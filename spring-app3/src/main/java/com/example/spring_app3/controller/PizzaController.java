@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
-
+@CrossOrigin(origins = "*")
 @RestController
-@RequestMapping("/pizzas")
+@RequestMapping("/api/pizzas")
 @RequiredArgsConstructor
 public class PizzaController {
     private final PizzaService pizzaService;

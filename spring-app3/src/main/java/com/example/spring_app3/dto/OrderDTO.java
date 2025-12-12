@@ -20,8 +20,6 @@ public class OrderDTO {
 
 
 
-    @NotNull(message = "User ID cannot be null")
-    private Long userId;
 
     @NotNull(message = "Payment type cannot be null")
     private PayType payType;

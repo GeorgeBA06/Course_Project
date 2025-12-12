@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/client")
 @RequiredArgsConstructor
@@ -28,7 +29,8 @@ public class ClientController {
     @PostMapping("/orders")
     @PreAuthorize("hasRole('CLIENT')")
     public ResponseEntity<OrderResponseDTO> createOrder(@Valid @RequestBody OrderDTO orderDTO,
-                                                        @AuthenticationPrincipal UserDetails userDetails){
+                                                        @AuthenticationPrincipal UserDetails userDetails) {
+        System.out.println("Controller start");
         Order order = orderService.createOrderForUser(orderDTO, userDetails.getUsername());
         return ResponseEntity.ok(OrderResponseDTO.fromEntity(order));
     }
