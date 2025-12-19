@@ -29,25 +29,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
+        String requestURI = request.getRequestURI();
+
+        if (requestURI.startsWith("/uploads/") ||
+                requestURI.startsWith("/images/") ||
+                requestURI.startsWith("/static/") ||
+                requestURI.startsWith("/css/") ||
+                requestURI.startsWith("/js/")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
-            System.out.println("Redirection");
             return;
         }
 
         String token = authHeader.substring(7);
 
-        // ✔ заменили getUsernameFromToken → extractUsername
         String username = jwtUtil.extractUsername(token);
-        System.out.println(username);
-        // если юзер не аутентифицирован
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            System.out.println("No auth");
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-            // ✔ заменили validateToken → isTokenValid
             if (jwtUtil.isTokenValid(token)) {
 
                 UsernamePasswordAuthenticationToken authToken =

@@ -27,14 +27,14 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
 
-        System.out.println("Login after creating token");
+
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow();
 
         String token = jwtUtil.generateToken(
                 user.getEmail(),
-                user.getRole().name()        // <- передаём роль
+                user.getRole().name()
         );
 
         return AuthResponseDTO.builder()

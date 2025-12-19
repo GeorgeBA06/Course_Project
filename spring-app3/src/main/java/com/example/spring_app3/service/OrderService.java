@@ -17,7 +17,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -28,15 +32,33 @@ public class OrderService {
     private final OrderNumberGenerator orderNumberGenerator;
 
 
-    // Создать заказ для пользователя (email из токена)
     public Order createOrderForUser(OrderDTO dto, String userEmail) {
-        System.out.println("Start service");
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        List<Pizza> pizzas = pizzaRepository.findAllById(dto.getPizzaIds());
-        if (pizzas.isEmpty()) {
+        Map<Long, Long> pizzaCountMap = dto.getPizzaIds().stream()
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+
+        List<Long> uniquePizzaIds = new ArrayList<>(pizzaCountMap.keySet());
+
+        List<Pizza> uniquePizzas = pizzaRepository.findAllById(uniquePizzaIds);
+        if (uniquePizzas.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pizzas found with provided IDs");
+        }
+
+        Map<Long, Pizza> pizzaMap = uniquePizzas.stream()
+                .collect(Collectors.toMap(Pizza::getId, Function.identity()));
+
+        List<Pizza> pizzas = new ArrayList<>();
+        for (Map.Entry<Long, Long> entry : pizzaCountMap.entrySet()) {
+            Pizza pizza = pizzaMap.get(entry.getKey());
+            if (pizza == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Pizza with id " + entry.getKey() + " not found");
+            }
+            for (long i = 0; i < entry.getValue(); i++) {
+                pizzas.add(pizza);
+            }
         }
 
         Order order;
@@ -55,28 +77,29 @@ public class OrderService {
         order.setPayType(dto.getPayType());
         if (dto.getStatusStage() != null) order.setStatusStage(dto.getStatusStage());
 
-        // Рассчитать сумму (используем BigDecimal суммирование)
-        BigDecimal total = pizzas.stream()
-                .map(Pizza::getPrice)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal total = BigDecimal.ZERO;
+        for (Map.Entry<Long, Long> entry : pizzaCountMap.entrySet()) {
+            Pizza pizza = pizzaMap.get(entry.getKey());
+            if (pizza != null) {
+                BigDecimal pizzaTotal = pizza.getPrice().multiply(BigDecimal.valueOf(entry.getValue()));
+                total = total.add(pizzaTotal);
+            }
+        }
         order.setSumOfTheOrder(total);
 
         return orderRepository.save(order);
     }
 
-    // Для админа: получить все заказы
     public List<Order> getAllOrders() {
         return orderRepository.findAll();
     }
 
-    // Получить заказы пользователя по email (защищено на уровне контроллера)
     public List<Order> getUserOrdersByEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         return orderRepository.findByUser(user);
     }
 
-    // Получить заказ по id для пользователя (проверка владения)
     public Order getOrderByIdForUser(Long id, String email) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
@@ -90,14 +113,12 @@ public class OrderService {
         return getOrderByIdForUser(orderId, email).getStatusStage().name();
     }
 
-    // Admin: update order status
     public Order updateOrderStatus(Long id, Status status) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
         order.setStatusStage(status);
         return orderRepository.save(order);
     }
-
 
     public List<Order> getOrdersByDate(String dateString) {
         LocalDate date = parseDateString(dateString);

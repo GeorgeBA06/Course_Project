@@ -15,8 +15,6 @@ import java.util.Collections;
 public class UserDetailsServiceImpl implements UserDetailsService {
     private final UserRepository userRepository;
 
-
-    // Загрузка пользователя по email (используется как username)
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email)

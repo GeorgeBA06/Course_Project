@@ -4,7 +4,7 @@ import com.example.spring_app3.dto.AuthRequestDTO;
 import com.example.spring_app3.dto.AuthResponseDTO;
 
 import com.example.spring_app3.dto.UserDTO;
-import com.example.spring_app3.model.LoginRequest;
+
 import com.example.spring_app3.model.User;
 import com.example.spring_app3.service.AuthService;
 import com.example.spring_app3.service.UserService;
@@ -28,7 +28,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody AuthRequestDTO request) {
         AuthResponseDTO response = authService.login(request);
-        System.out.println("Response");
         return ResponseEntity.ok(response);
     }
 
@@ -38,18 +37,5 @@ public class AuthController {
         return ResponseEntity.status(201).body(response);
     }
 
-//    @PostMapping("/logout")
-//    public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response){
-//        try{
-//            request.getSession().invalidate();
-//
-//            SecurityContextHolder.clearContext();
-//
-//
-//            return ResponseEntity.ok("Logout successful");
-//        } catch (Exception e) {
-//                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                    .body("Error during logout!");
-//        }
-//    }
+
 }

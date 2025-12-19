@@ -19,7 +19,7 @@ import java.util.List;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final AuthService authService; // чтобы возвращать токен после регистрации
+    private final AuthService authService;
     private final com.example.spring_app3.security.JwtUtil jwtUtil;
 
     public User createUserEntity(UserDTO dto) {
@@ -35,7 +35,6 @@ public class UserService {
         return userRepository.save(u);
     }
 
-    // Регистрация + сразу вернуть токен + инфо о пользователе
     public AuthResponseDTO registerAndReturnAuth(UserDTO dto) {
         User saved = createUserEntity(dto);
         String token = jwtUtil.generateToken(saved.getEmail(), saved.getRole().name());

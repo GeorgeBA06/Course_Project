@@ -1,16 +1,13 @@
 package com.example.spring_app3.controller;
 
-import com.example.spring_app3.dto.PizzaDTO;
-import com.example.spring_app3.dto.PizzaResponseDTO;
-import com.example.spring_app3.dto.OrderResponseDTO;
+import com.example.spring_app3.dto.*;
+import com.example.spring_app3.model.Ingredient;
 import com.example.spring_app3.model.Order;
 import com.example.spring_app3.model.Pizza;
 import com.example.spring_app3.model.Status;
 import com.example.spring_app3.service.AdminService;
 import com.example.spring_app3.service.OrderService;
 import com.example.spring_app3.service.PizzaService;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -59,7 +56,6 @@ public class AdminController {
             @RequestPart(value = "pizza") PizzaDTO pizzaDTO,
             @RequestPart(value = "image", required = false) MultipartFile image) {
 
-        // Обработка загрузки изображения
         if (image != null && !image.isEmpty()) {
             String imageUrl = saveImage(image);
             pizzaDTO.setUrl(imageUrl);
@@ -76,9 +72,7 @@ public class AdminController {
             @Valid @RequestPart("pizza") PizzaDTO pizzaDTO,
             @RequestPart(value = "image", required = false) MultipartFile image) {
 
-        // Обработка загрузки изображения
         if (image != null && !image.isEmpty()) {
-            // Удаляем старое изображение, если оно существует
             Pizza existingPizza = pizzaService.getById(id);
             if (existingPizza.getUrl() != null) {
                 deleteImage(existingPizza.getUrl());
@@ -87,7 +81,6 @@ public class AdminController {
             String imageUrl = saveImage(image);
             pizzaDTO.setUrl(imageUrl);
         } else {
-            // Сохраняем существующий URL, если новое изображение не загружено
             Pizza existingPizza = pizzaService.getById(id);
             pizzaDTO.setUrl(existingPizza.getUrl());
         }
@@ -98,7 +91,6 @@ public class AdminController {
     @DeleteMapping("/pizzas/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deletePizza(@PathVariable Long id) {
-        // Удаляем связанное изображение
         Pizza pizza = pizzaService.getById(id);
         if (pizza.getUrl() != null) {
             deleteImage(pizza.getUrl());
@@ -116,7 +108,7 @@ public class AdminController {
                 .map(OrderResponseDTO::fromEntity)
                 .collect(Collectors.toList()));
     }
-//@GeneratedValue(strategy = GenerationType.IDENTITY)
+
     @PutMapping("/orders/{orderId}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<OrderResponseDTO> updateOrderStatus(
@@ -152,26 +144,47 @@ public class AdminController {
         return ResponseEntity.ok(OrderResponseDTO.fromEntity(order));
     }
 
+    @GetMapping("/ingredients")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<IngredientResponseDTO>> getAllIngredients() {
+        List<Ingredient> ingredients = adminService.getAllIngredients();
+        List<IngredientResponseDTO> dtos = ingredients.stream()
+                .map(IngredientResponseDTO::fromEntity)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+
+    @PostMapping("/ingredients")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<IngredientResponseDTO> createIngredient(@RequestBody IngredientDTO ingredientDTO) {
+        Ingredient ingredient = adminService.createIngredient(ingredientDTO);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(IngredientResponseDTO.fromEntity(ingredient));
+    }
+
+    @DeleteMapping("/ingredients/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteIngredient(@PathVariable Long id) {
+        adminService.deleteIngredient(id);
+        return ResponseEntity.noContent().build();
+    }
+
     private String saveImage(MultipartFile image) {
         try {
-            // Создаем директорию, если она не существует
             Path uploadPath = Paths.get(UPLOAD_DIR);
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
 
-            // Генерируем уникальное имя файла
             String originalFilename = image.getOriginalFilename();
             String fileExtension = originalFilename != null
                     ? originalFilename.substring(originalFilename.lastIndexOf("."))
                     : ".jpg";
             String filename = UUID.randomUUID().toString() + fileExtension;
 
-            // Сохраняем файл
             Path filePath = uploadPath.resolve(filename);
             Files.copy(image.getInputStream(), filePath);
 
-            // Возвращаем URL для доступа к файлу
             return "/uploads/" + filename;
         } catch (IOException e) {
             throw new RuntimeException("Failed to save image", e);
@@ -186,7 +199,6 @@ public class AdminController {
                 Files.deleteIfExists(filePath);
             }
         } catch (IOException e) {
-            // Логируем ошибку, но не прерываем выполнение
             System.err.println("Failed to delete image: " + e.getMessage());
         }
     }

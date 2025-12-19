@@ -24,9 +24,10 @@ public class PizzaDTO {
     @NotNull
     private BigDecimal price;
 
-    @NotEmpty
+//  TODO проверка на NotEmpty
     private List<Long> ingredientIds;
 
+    private String description;
 
     private String url;
 }

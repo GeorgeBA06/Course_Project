@@ -22,13 +22,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT o FROM order_data o WHERE o.orderTime = :date")
     List<Order> findByOrderDate(@Param("date") LocalDate date);
 
-    // Поиск заказа по номеру и дате
     @Query("SELECT o FROM order_data o WHERE o.orderNumber = :orderNumber AND o.orderTime = :date")
     Optional<Order> findByOrderNumberAndOrderDate(
             @Param("orderNumber") Integer orderNumber,
             @Param("date") LocalDate date);
 
-    // Изменяем запрос - ищем максимальный числовой номер за сегодня
     @Query("SELECT MAX(o.orderNumber) FROM order_data o WHERE o.orderTime >= :startOfDay AND o.orderTime < :endOfDay")
     Optional<Integer> findMaxOrderNumberForDate(
             @Param("startOfDay") LocalDate startOfDay,

@@ -12,11 +12,6 @@ import java.util.List;
 @Data
 
 public class UserDTO {
-//    private String name;
-//    private String email;
-//    private String phoneNumber;
-//    private List<Long> ordersIds;
-//    private String password;
 
     @NotEmpty(message = "Name should not be empty")
     @Size(min = 3, message = "Name should contain more than 3 letters")

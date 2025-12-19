@@ -13,6 +13,7 @@ public class PizzaResponseDTO {
     private String name;
     private BigDecimal price;
     private Integer weight;
+    private String description;
     private List<String> ingredientNames;
     private String url;
 
@@ -21,8 +22,11 @@ public class PizzaResponseDTO {
         PizzaResponseDTO dto = new PizzaResponseDTO();
         dto.setId(p.getId());
         dto.setName(p.getName());
+        dto.setDescription(p.getDescription());
         dto.setPrice(p.getPrice());
         dto.setWeight(p.getWeight());
+        dto.setUrl(p.getUrl());
+        // TODO Добавить после обновления проверки на null
         dto.setIngredientNames(p.getIngredients().stream().map(Ingredient::getName).toList());
 
         return dto;

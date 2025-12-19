@@ -24,11 +24,9 @@ public class JwtUtil {
 
     @PostConstruct
     public void init() {
-        // ключ должен быть 32+ байт
         key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
     }
 
-    /** Генерация токена + добавляем роль */
     public String generateToken(String username, String role) {
         Date now = new Date();
         Date exp = new Date(now.getTime() + jwtExpirationMs);
@@ -42,19 +40,15 @@ public class JwtUtil {
                 .compact();
     }
 
-    /** Достаём Username */
     public String extractUsername(String token) {
         return extractAllClaims(token).getSubject();
     }
 
-    /** Достаём роль */
     public String extractRole(String token) {
         return extractAllClaims(token).get("role", String.class);
     }
 
-    /** Проверяем токен */
     public boolean isTokenValid(String token) {
-        System.out.println("checking token validation");
         try {
             Claims claims = extractAllClaims(token);
             System.out.println(!claims.getExpiration().before(new Date()));
@@ -65,10 +59,9 @@ public class JwtUtil {
         }
     }
 
-    /** Парсинг токена */
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .setSigningKey(key)    // <-- Правильно для версии 0.12.2
+                .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();

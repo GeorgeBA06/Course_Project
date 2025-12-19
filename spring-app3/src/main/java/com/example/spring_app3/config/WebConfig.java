@@ -16,7 +16,11 @@ public class WebConfig implements WebMvcConfigurer {
         String uploadDir = System.getProperty("user.dir") + "/uploads/";
         Path uploadPath = Paths.get(uploadDir);
 
+        // Для Windows нужен префикс file:///
+        String location = "file:///" + uploadPath + "/";
+
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + uploadPath.toAbsolutePath() + "/");
+                .addResourceLocations(location)
+                .setCachePeriod(3600);
     }
-}
+    }

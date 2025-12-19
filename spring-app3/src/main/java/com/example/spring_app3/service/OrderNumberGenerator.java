@@ -21,13 +21,12 @@ public class OrderNumberGenerator {
         LocalDate startOfDay = LocalDate.from(today.atStartOfDay());
         LocalDate endOfDay = LocalDate.from(today.plusDays(1).atStartOfDay());
 
-        // Находим максимальный номер за сегодня
         Optional<Integer> maxNumber = orderRepository.findMaxOrderNumberForDate(startOfDay, endOfDay);
 
         if (maxNumber.isPresent()) {
-            return maxNumber.get() + 1;  // Продолжаем с последнего номера + 1
+            return maxNumber.get() + 1;
         } else {
-            return 1;  // Первый заказ за сегодня
+            return 1;
         }
     }
 }

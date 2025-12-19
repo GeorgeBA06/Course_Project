@@ -38,6 +38,9 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource())) // <<<<< ВАЖНО!
                 .authorizeHttpRequests(authz -> authz
+                        .requestMatchers("/uploads/**").permitAll()
+                        .requestMatchers("/images/**").permitAll()
+                        .requestMatchers("/static/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
 
                         // Пиццы — GET открыт
